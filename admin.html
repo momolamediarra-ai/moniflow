@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071f3c">
+    <title>MONIFLOW — Administration</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071f3c'/%3E%3Cpath d='M18 42 L44 20 M44 20 H28 M44 20 V36' stroke='%2300d6a0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+        .admin-login-wrap { max-width: 420px; margin: 40px auto; }
+        .admin-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .admin-kpi { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow-sm); }
+        .admin-kpi span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+        .admin-kpi strong { display: block; font-size: 22px; color: var(--navy); margin-top: 4px; font-weight: 900; }
+        .admin-kpi.accent strong { color: var(--emerald-dark); }
+        .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .admin-tab { border: 1px solid var(--border); background: white; color: var(--navy); padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .admin-tab.active { background: var(--navy); color: white; border-color: var(--navy); }
+        .admin-panel[hidden] { display: none; }
+        .admin-list { display: grid; gap: 10px; }
+        .admin-row-card { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm); }
+        .admin-row-info strong { display: block; font-size: 14px; color: var(--navy); }
+        .admin-row-info small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .admin-row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .status-tag { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; }
+        .status-tag.CONFIRMEE { background: var(--emerald-soft); color: var(--emerald-dark); }
+        .status-tag.EN_ATTENTE { background: #fff6db; color: #9a6700; }
+        .status-tag.ANNULEE { background: #fdecec; color: var(--danger); }
+        @media (max-width: 720px) { .admin-kpis { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <header class="wallet-header">
+        <div class="header-left">
+            <a href="/" class="brand-inline">
+                <span class="brand-mark" aria-hidden="true">↗</span>
+                <span>MONI<em>FLOW</em> <small style="font-size:12px; font-weight:700; color:#8db0cf;">ADMIN</small></span>
+            </a>
+        </div>
+        <div class="header-right">
+            <a href="/" class="profile-pill-btn" style="text-decoration:none;">Site public</a>
+            <button type="button" id="admin-logout-btn" class="profile-pill-btn" hidden>Déconnexion</button>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <!-- Connexion Administrateur -->
+        <section id="admin-login-view" class="admin-login-wrap">
+            <form id="admin-login-form" class="card-block aesthetic-card" novalidate>
+                <div class="card-mini-head">
+                    <span class="mini-head-ico" aria-hidden="true">🛡️</span>
+                    <div>
+                        <h3>Espace Administrateur</h3>
+                        <small>Accès privé réservé au gestionnaire MONIFLOW</small>
+                    </div>
+                </div>
+                <div class="field-group compact">
+                    <label for="admin-username">Identifiant administrateur</label>
+                    <input type="text" id="admin-username" required autocomplete="username" placeholder="Identifiant">
+                </div>
+                <div class="field-group compact">
+                    <label for="admin-password">Mot de passe</label>
+                    <input type="password" id="admin-password" required autocomplete="current-password" placeholder="Mot de passe">
+                </div>
+                <button type="submit" class="primary-cta compact-btn">Se connecter</button>
+                <small id="admin-login-feedback" class="contact-feedback" aria-live="polite"></small>
+            </form>
+        </section>
+
+        <!-- Tableau de bord Administrateur -->
+        <section id="admin-dashboard-view" hidden>
+            <div class="section-bar">
+                <div>
+                    <h2>Tableau de bord MONIFLOW</h2>
+                    <p id="admin-welcome">Pilotage des opérations, utilisateurs et API de paiement.</p>
+                </div>
+                <button type="button" id="admin-refresh-btn" class="small-pill-btn primary" style="flex:0 0 auto; padding:0 14px;">Actualiser</button>
+            </div>
+
+            <div class="admin-kpis">
+                <div class="admin-kpi">
+                    <span>Utilisateurs inscrits</span>
+                    <strong id="kpi-users">0</strong>
+                </div>
+                <div class="admin-kpi">
+                    <span>Opérations totales</span>
+                    <strong id="kpi-tx">0</strong>
+                </div>
+                <div class="admin-kpi">
+                    <span>Volume transferts</span>
+                    <strong id="kpi-volume">0 F</strong>
+                </div>
+                <div class="admin-kpi accent">
+                    <span>Frais générés</span>
+                    <strong id="kpi-frais">0 F</strong>
+                </div>
+                <div class="admin-kpi">
+                    <span>Solde global portefeuilles</span>
+                    <strong id="kpi-balance">0 F</strong>
+                </div>
+                <div class="admin-kpi">
+                    <span>Messages support</span>
+                    <strong id="kpi-messages">0</strong>
+                </div>
+            </div>
+
+            <div class="admin-tabs" role="tablist">
+                <button type="button" class="admin-tab active" data-admin-tab="tx">Transactions</button>
+                <button type="button" class="admin-tab" data-admin-tab="api">Passerelles &amp; API</button>
+                <button type="button" class="admin-tab" data-admin-tab="users">Utilisateurs</button>
+                <button type="button" class="admin-tab" data-admin-tab="messages">Messages support</button>
+            </div>
+
+            <div class="admin-panel" data-admin-panel="tx">
+                <div id="admin-tx-list" class="admin-list"></div>
+            </div>
+
+            <div class="admin-panel" data-admin-panel="api" hidden>
+                <form id="api-provider-form" class="card-block aesthetic-card" novalidate>
+                    <div class="card-mini-head">
+                        <span class="mini-head-ico" aria-hidden="true">🔌</span>
+                        <div>
+                            <h3>Passerelles de paiement &amp; Clés API</h3>
+                            <small>Visible uniquement par l'administrateur (modifiable aussi via <code>.env</code>)</small>
+                        </div>
+                    </div>
+
+                    <div id="api-providers-status" class="providers-status-grid"></div>
+
+                    <div class="compact-two-cols">
+                        <div class="field-group compact">
+                            <label for="api-provider-select">Passerelle</label>
+                            <select id="api-provider-select">
+                                <option value="Wave Business">Wave Business</option>
+                                <option value="Orange Money API">Orange Money API</option>
+                                <option value="MTN MoMo API">MTN MoMo API</option>
+                                <option value="Moov Money API">Moov Money API</option>
+                                <option value="Agrégateur (CinetPay / PayDunya / EasyChange)">Agrégateur (CinetPay / PayDunya / EasyChange)</option>
+                            </select>
+                        </div>
+                        <div class="field-group compact">
+                            <label for="api-mode-select">Environnement</label>
+                            <select id="api-mode-select">
+                                <option value="SANDBOX">Test (Sandbox)</option>
+                                <option value="PRODUCTION">Production (Réel)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="compact-two-cols">
+                        <div class="field-group compact">
+                            <label for="api-merchant-id">ID Marchand / Site ID</label>
+                            <input type="text" id="api-merchant-id" maxlength="80" placeholder="Ex : MERCH-CI-001">
+                        </div>
+                        <div class="field-group compact">
+                            <label for="api-public-key">Clé API publique</label>
+                            <input type="text" id="api-public-key" maxlength="120" placeholder="Ex : pk_live_...">
+                        </div>
+                    </div>
+
+                    <div class="compact-two-cols">
+                        <div class="field-group compact">
+                            <label for="api-secret-key">Clé Secrète API</label>
+                            <input type="password" id="api-secret-key" maxlength="120" placeholder="Stockée hachée">
+                        </div>
+                        <div class="field-group compact">
+                            <label for="api-callback-url">URL de retour / Callback</label>
+                            <input type="url" id="api-callback-url" maxlength="180" placeholder="https://votre-domaine/retour">
+                        </div>
+                    </div>
+
+                    <div class="webhook-strip">
+                        <div>
+                            <small>Endpoint Webhook pour vos opérateurs :</small>
+                            <code id="webhook-url-code">/api/payments/webhook</code>
+                        </div>
+                        <button type="button" id="copy-webhook-btn" class="small-pill-btn">Copier</button>
+                    </div>
+
+                    <label class="cgu-check-row">
+                        <input type="checkbox" id="api-provider-active">
+                        <span>Activer cette passerelle</span>
+                    </label>
+
+                    <button type="submit" class="primary-cta compact-btn">Enregistrer la passerelle</button>
+                    <small id="api-provider-feedback" class="contact-feedback" aria-live="polite"></small>
+                </form>
+            </div>
+
+            <div class="admin-panel" data-admin-panel="users" hidden>
+                <div id="admin-users-list" class="admin-list"></div>
+            </div>
+
+            <div class="admin-panel" data-admin-panel="messages" hidden>
+                <div id="admin-messages-list" class="admin-list"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="admin.js"></script>
+</body>
+</html>

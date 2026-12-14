@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#071f3c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="description" content="MONIFLOW — Portefeuille Mobile Money, rechargement, paiement et transfert entre Wave, Orange Money, MTN Money et Moov Money.">
+    <title>MONIFLOW — Portefeuille &amp; Échange Mobile Money</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071f3c'/%3E%3Cpath d='M18 42 L44 20 M44 20 H28 M44 20 V36' stroke='%2300d6a0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- En-tête original MONIFLOW -->
+    <header class="wallet-header">
+        <div class="header-left">
+            <a href="#accueil" class="brand-inline" data-go-tab="accueil">
+                <span class="brand-mark" aria-hidden="true">↗</span>
+                <span>MONI<em>FLOW</em></span>
+            </a>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Navigation principale">
+            <a href="#accueil" data-go-tab="accueil">Portefeuille</a>
+            <a href="#echanger" data-go-tab="echanger">Paiement</a>
+            <a href="#coffres" data-go-tab="coffres">Coffres</a>
+            <a href="#demandes" data-go-tab="demandes">Demandes</a>
+            <a href="#aide" data-go-tab="aide">Conditions</a>
+            <a href="#compte" data-go-tab="compte">Compte</a>
+        </nav>
+
+        <div class="header-right">
+            <button type="button" id="open-help-btn" class="header-icon-action" data-go-tab="aide" aria-label="Conditions et assistance" title="Conditions & Aide">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+            </button>
+            <button type="button" id="open-notif-btn" class="header-icon-action" aria-label="Notifications" title="Notifications">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notif-dot" id="notif-dot" hidden></span>
+            </button>
+            <button type="button" id="open-account-btn" class="profile-pill-btn" data-go-tab="compte" aria-label="Mon compte et connexion">
+                <span class="profile-dot" id="header-auth-dot"></span>
+                <span id="header-initials">Connexion</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <!-- ONGLET 1 : PORTEFEUILLE ACCUEIL (Couleurs originales MONIFLOW Navy + Émeraude) -->
+        <section class="tab-panel active" id="accueil" data-tab="accueil">
+            <div class="greeting-bar">
+                <div>
+                    <p class="greeting-sub" id="greeting-sub">Bienvenue sur votre espace</p>
+                    <h1 class="greeting-title" id="greeting-title">Mon Portefeuille</h1>
+                </div>
+                <span class="live-status-pill">● Mobile Money</span>
+            </div>
+
+            <!-- Carte Portefeuille signature MONIFLOW -->
+            <div class="moniflow-wallet-card">
+                <div class="wallet-card-top">
+                    <div class="balance-label-row">
+                        <span>Solde disponible</span>
+                        <button type="button" id="toggle-balance-eye" class="eye-btn" aria-label="Masquer ou afficher le solde" aria-pressed="false">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="wallet-card-tag">FCFA</span>
+                </div>
+
+                <div class="balance-amount" id="wallet-balance-display">0 F</div>
+
+                <div class="wallet-card-actions">
+                    <button type="button" id="open-recharge-btn" class="wallet-btn-emerald">
+                        <span aria-hidden="true">＋</span>
+                        <span>Recharger</span>
+                    </button>
+                    <button type="button" class="wallet-btn-glass" data-go-tab="echanger">
+                        <span aria-hidden="true">↗</span>
+                        <span>Transférer</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 raccourcis faciles et lisibles -->
+            <div class="shortcuts-grid">
+                <button type="button" class="shortcut-tile" data-go-tab="echanger">
+                    <span class="shortcut-ico">💳</span>
+                    <strong>Paiement</strong>
+                    <small>Envoyer / Payer</small>
+                </button>
+                <button type="button" class="shortcut-tile" data-go-tab="demandes">
+                    <span class="shortcut-ico">✋</span>
+                    <strong>Demander</strong>
+                    <small>Recevoir</small>
+                </button>
+                <button type="button" class="shortcut-tile" data-go-tab="coffres">
+                    <span class="shortcut-ico">🔐</span>
+                    <strong>Coffres</strong>
+                    <small>Mettre de côté</small>
+                </button>
+                <button type="button" class="shortcut-tile" data-go-tab="compte">
+                    <span class="shortcut-ico">👤</span>
+                    <strong>Compte</strong>
+                    <small>Google / Tél.</small>
+                </button>
+            </div>
+
+            <!-- Accès direct par opérateur -->
+            <div class="quick-operators-bar">
+                <span class="mini-section-title">Envoi rapide depuis :</span>
+                <div class="operator-chips-row">
+                    <button type="button" class="quick-op-chip op-wave" data-quick-op="Wave">Wave</button>
+                    <button type="button" class="quick-op-chip op-orange" data-quick-op="Orange Money">Orange</button>
+                    <button type="button" class="quick-op-chip op-mtn" data-quick-op="MTN Money">MTN</button>
+                    <button type="button" class="quick-op-chip op-moov" data-quick-op="Moov Money">Moov</button>
+                </div>
+            </div>
+
+            <!-- Historique récent -->
+            <div class="history-section">
+                <div class="history-section-head">
+                    <h2>Historique des opérations</h2>
+                    <button type="button" id="toggle-all-history" class="link-action-btn">Tout afficher</button>
+                </div>
+
+                <div id="wallet-history-list" class="wallet-history-list" aria-live="polite">
+                    <div class="empty-card">Aucune opération pour le moment. Appuyez sur « ＋ Recharger » ou « ↗ Transférer » pour démarrer.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ONGLET 2 : SECTION PAIEMENT & ÉCHANGE -->
+        <section class="tab-panel" id="echanger" data-tab="echanger">
+            <div class="section-bar">
+                <div>
+                    <h2>Section Paiement &amp; Échange</h2>
+                    <p>Sélectionnez les comptes, le montant et votre mode de paiement.</p>
+                </div>
+                <span class="pill-badge">PAIEMENT</span>
+            </div>
+
+            <form id="simulator-form" class="transfer-card" novalidate>
+                <div class="transfer-card-head">
+                    <span class="route-preview-pill" id="route-preview-pill">Wave ➔ Orange Money</span>
+                    <div class="mode-switch" role="tablist" aria-label="Mode de calcul">
+                        <button type="button" class="mode-btn active" data-mode="envoi" role="tab" aria-selected="true">
+                            J'envoie
+                        </button>
+                        <button type="button" class="mode-btn" data-mode="reception" role="tab" aria-selected="false">
+                            Il reçoit exact
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sélecteurs visuels De -> Vers -->
+                <div class="route-builder">
+                    <div class="account-picker">
+                        <span class="picker-label">1. De quel compte ?</span>
+                        <div class="operator-grid" id="depart-grid">
+                            <button type="button" class="op-tile op-wave selected" data-role="depart" data-operator="Wave" aria-pressed="true">
+                                <span class="op-avatar">W</span>
+                                <span class="op-text"><strong>Wave</strong></span>
+                            </button>
+                            <button type="button" class="op-tile op-orange" data-role="depart" data-operator="Orange Money" aria-pressed="false">
+                                <span class="op-avatar">OM</span>
+                                <span class="op-text"><strong>Orange</strong></span>
+                            </button>
+                            <button type="button" class="op-tile op-mtn" data-role="depart" data-operator="MTN Money" aria-pressed="false">
+                                <span class="op-avatar">MTN</span>
+                                <span class="op-text"><strong>MTN</strong></span>
+                            </button>
+                            <button type="button" class="op-tile op-moov" data-role="depart" data-operator="Moov Money" aria-pressed="false">
+                                <span class="op-avatar">Moov</span>
+                                <span class="op-text"><strong>Moov</strong></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="swap-row">
+                        <span class="hint">2. Vers quel compte ?</span>
+                        <button type="button" id="swap-operators" class="swap-btn">⇅ Inverser</button>
+                    </div>
+
+                    <div class="account-picker">
+                        <div class="operator-grid" id="arrivee-grid">
+                            <button type="button" class="op-tile op-wave" data-role="arrivee" data-operator="Wave" aria-pressed="false">
+                                <span class="op-avatar">W</span>
+                                <span class="op-text"><strong>Wave</strong></span>
+                            </button>
+                            <button type="button" class="op-tile op-orange selected" data-role="arrivee" data-operator="Orange Money" aria-pressed="true">
+                                <span class="op-avatar">OM</span>
+                                <span class="op-text"><strong>Orange</strong></span>
+                            </button>
+                            <button type="button" class="op-tile op-mtn" data-role="arrivee" data-operator="MTN Money" aria-pressed="false">
+                                <span class="op-avatar">MTN</span>
+                                <span class="op-text"><strong>MTN</strong></span>
+                            </button>
+                            <button type="button" class="op-tile op-moov" data-role="arrivee" data-operator="Moov Money" aria-pressed="false">
+                                <span class="op-avatar">Moov</span>
+                                <span class="op-text"><strong>Moov</strong></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Montant -->
+                <div class="amount-panel">
+                    <div class="label-row">
+                        <label for="montant" id="montant-label">3. Montant à envoyer (FCFA)</label>
+                        <span class="hint">De 100 F à 2 000 000 F</span>
+                    </div>
+                    <div class="amount-input-box">
+                        <input type="number" id="montant" name="montant" value="1000" min="100" max="2000000" step="1" inputmode="numeric" placeholder="Ex : 500, 10000">
+                        <span class="currency-tag">F</span>
+                    </div>
+                </div>
+
+                <!-- Mode de paiement obligatoire -->
+                <div class="payment-method-panel">
+                    <div class="label-row">
+                        <span class="picker-label" style="margin-bottom:0;">4. Mode de paiement</span>
+                        <span class="hint" id="wallet-balance-hint">Solde : 0 F</span>
+                    </div>
+                    <div class="payment-grid" id="transfer-payment-grid">
+                        <button type="button" class="pay-pill selected" data-pay-mode="Wave" aria-pressed="true">Wave</button>
+                        <button type="button" class="pay-pill" data-pay-mode="Orange Money" aria-pressed="false">Orange Money</button>
+                        <button type="button" class="pay-pill" data-pay-mode="MTN Money" aria-pressed="false">MTN Money</button>
+                        <button type="button" class="pay-pill" data-pay-mode="Moov Money" aria-pressed="false">Moov Money</button>
+                        <button type="button" class="pay-pill" data-pay-mode="Solde MONIFLOW" aria-pressed="false">Solde MONIFLOW</button>
+                        <button type="button" class="pay-pill" data-pay-mode="EasyChange Pay" aria-pressed="false">EasyChange Pay</button>
+                    </div>
+                </div>
+
+                <div class="two-cols">
+                    <div class="field-group">
+                        <label for="pay-phone">Numéro de téléphone</label>
+                        <input type="tel" id="pay-phone" maxlength="20" placeholder="Ex : 07 00 00 00 00">
+                    </div>
+                    <div class="field-group">
+                        <label for="note">Motif (optionnel)</label>
+                        <input type="text" id="note" name="note" maxlength="80" placeholder="Ex : Boutique, Loyer...">
+                    </div>
+                </div>
+
+                <!-- Récapitulatif -->
+                <div class="receipt-box" id="resultat" aria-live="polite">
+                    <div class="receipt-row">
+                        <span>Montant envoyé</span>
+                        <strong id="affiche-envoye">1 000 F</strong>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Frais de service</span>
+                        <strong id="frais">10 F</strong>
+                    </div>
+                    <div class="receipt-divider"></div>
+                    <div class="receipt-row total">
+                        <span>Montant net reçu</span>
+                        <strong id="recu">990 F</strong>
+                    </div>
+                    <p class="receipt-note" id="message">
+                        Wave ➔ Orange Money • Paiement via Wave.
+                    </p>
+                </div>
+
+                <div class="submit-stack">
+                    <button type="button" id="pay-transfer-btn" class="primary-cta">
+                        Confirmer et payer
+                    </button>
+                    <button type="submit" id="calculer" class="secondary-cta">
+                        Simuler seulement
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ONGLET 3 : COFFRES -->
+        <section class="tab-panel" id="coffres" data-tab="coffres">
+            <div class="section-bar">
+                <div>
+                    <h2>Mes coffres</h2>
+                    <p>Mettez de côté depuis votre solde.</p>
+                </div>
+                <span class="pill-badge">ÉPARGNE</span>
+            </div>
+
+            <form id="create-coffre-form" class="card-block aesthetic-card" novalidate>
+                <div class="card-mini-head">
+                    <span class="mini-head-ico" aria-hidden="true">🔐</span>
+                    <div>
+                        <h3>Nouveau coffre</h3>
+                        <small>Bloquez un objectif à votre rythme</small>
+                    </div>
+                </div>
+                <div class="compact-two-cols">
+                    <div class="field-group compact">
+                        <label for="coffre-nom">Nom</label>
+                        <input type="text" id="coffre-nom" required maxlength="40" placeholder="Ex : Loyer">
+                    </div>
+                    <div class="field-group compact">
+                        <label for="coffre-objectif">Objectif (F)</label>
+                        <input type="number" id="coffre-objectif" min="0" step="100" inputmode="numeric" placeholder="Ex : 50000">
+                    </div>
+                </div>
+                <button type="submit" class="primary-cta compact-btn">＋ Créer le coffre</button>
+            </form>
+
+            <div id="coffres-list" class="coffres-list" aria-live="polite">
+                <div class="empty-card">Aucun coffre créé pour le moment.</div>
+            </div>
+        </section>
+
+        <!-- ONGLET 4 : DEMANDES DE TRANSFERT -->
+        <section class="tab-panel" id="demandes" data-tab="demandes">
+            <div class="section-bar">
+                <div>
+                    <h2>Demandes</h2>
+                    <p>Recevez ou réglez un transfert facilement.</p>
+                </div>
+                <span class="pill-badge">TRANSFERT</span>
+            </div>
+
+            <form id="create-demande-form" class="card-block aesthetic-card" novalidate>
+                <div class="card-mini-head">
+                    <span class="mini-head-ico" aria-hidden="true">✋</span>
+                    <div>
+                        <h3>Nouvelle demande</h3>
+                        <small>Générez un code prêt à partager</small>
+                    </div>
+                </div>
+                <div class="compact-two-cols">
+                    <div class="field-group compact">
+                        <label for="demande-montant">Montant (F)</label>
+                        <input type="number" id="demande-montant" required min="100" max="2000000" step="1" inputmode="numeric" placeholder="Ex : 5000">
+                    </div>
+                    <div class="field-group compact">
+                        <label for="demande-operateur">Recevoir sur</label>
+                        <select id="demande-operateur">
+                            <option value="Wave">Wave</option>
+                            <option value="Orange Money">Orange Money</option>
+                            <option value="MTN Money">MTN Money</option>
+                            <option value="Moov Money">Moov Money</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="compact-inline-submit">
+                    <div class="field-group compact" style="flex:1;">
+                        <label for="demande-motif">Motif (optionnel)</label>
+                        <input type="text" id="demande-motif" maxlength="80" placeholder="Ex : Commande, Remboursement...">
+                    </div>
+                    <button type="submit" class="primary-cta compact-btn">Créer</button>
+                </div>
+            </form>
+
+            <div id="demandes-list" class="coffres-list" aria-live="polite">
+                <div class="empty-card">Aucune demande pour le moment.</div>
+            </div>
+        </section>
+
+        <!-- SECTION 5 : COMPTE & CONNEXION -->
+        <section class="tab-panel" id="compte" data-tab="compte">
+            <div class="section-bar">
+                <div>
+                    <h2>Mon compte</h2>
+                    <p>Google ou numéro de téléphone.</p>
+                </div>
+                <span class="pill-badge">PROFIL</span>
+            </div>
+
+            <div id="auth-guest-view" class="auth-card aesthetic-card">
+                <div class="card-mini-head">
+                    <span class="mini-head-ico" aria-hidden="true">👤</span>
+                    <div>
+                        <h3>Accès rapide MONIFLOW</h3>
+                        <small>Retrouvez votre solde et vos opérations</small>
+                    </div>
+                </div>
+
+                <button type="button" id="google-open-btn" class="google-btn compact-google">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/>
+                        <path fill="#34A853" d="M3.6 7.5l3.2 2.4C7.7 7.6 9.7 6 12 6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5c-3.7 0-6.9 2.1-8.4 5z"/>
+                        <path fill="#FBBC05" d="M12 21.5c2.6 0 4.8-.9 6.4-2.4l-3-2.4c-.8.6-1.9 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1l-3.2 2.5c1.5 3.2 4.9 5.4 8.8 5.4z"/>
+                        <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.4-1.1 2.5-2.1 3.2l3 2.4c1.8-1.6 2.7-4 2.7-7.9z"/>
+                    </svg>
+                    <span>Continuer avec Google</span>
+                </button>
+
+                <form id="google-auth-form" class="sub-auth-box" hidden novalidate>
+                    <div class="sub-auth-head">
+                        <strong>Connexion Google</strong>
+                        <button type="button" id="google-cancel-btn" class="text-btn">Annuler</button>
+                    </div>
+                    <div class="compact-two-cols">
+                        <div class="field-group compact">
+                            <label for="g-nom">Nom</label>
+                            <input type="text" id="g-nom" required maxlength="60" placeholder="Koné">
+                        </div>
+                        <div class="field-group compact">
+                            <label for="g-prenom">Prénom</label>
+                            <input type="text" id="g-prenom" required maxlength="60" placeholder="Awa">
+                        </div>
+                    </div>
+                    <div class="compact-two-cols">
+                        <div class="field-group compact">
+                            <label for="g-email">Adresse Gmail</label>
+                            <input type="email" id="g-email" required maxlength="100" placeholder="awa@gmail.com">
+                        </div>
+                        <div class="field-group compact">
+                            <label for="g-telephone">Téléphone (opt.)</label>
+                            <input type="tel" id="g-telephone" maxlength="20" placeholder="07 00 00 00 00">
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-cta compact-btn">Valider avec Google</button>
+                </form>
+
+                <div class="or-divider"><span>ou par téléphone</span></div>
+
+                <div class="auth-tabs" role="tablist">
+                    <button type="button" class="auth-tab-btn active" data-auth-mode="register">Créer un compte</button>
+                    <button type="button" class="auth-tab-btn" data-auth-mode="login">Connexion</button>
+                </div>
+
+                <form id="phone-auth-form" class="phone-auth-form" novalidate>
+                    <div id="register-identity-fields" class="compact-two-cols">
+                        <div class="field-group compact">
+                            <label for="auth-nom">Nom</label>
+                            <input type="text" id="auth-nom" maxlength="60" placeholder="Traoré">
+                        </div>
+                        <div class="field-group compact">
+                            <label for="auth-prenom">Prénom</label>
+                            <input type="text" id="auth-prenom" maxlength="60" placeholder="Ibrahim">
+                        </div>
+                    </div>
+
+                    <div class="compact-two-cols">
+                        <div class="field-group compact">
+                            <label for="auth-telephone">Téléphone</label>
+                            <input type="tel" id="auth-telephone" required maxlength="20" placeholder="07 00 00 00 00">
+                        </div>
+                        <div class="field-group compact" id="register-extra-fields">
+                            <label for="auth-operateur">Compte</label>
+                            <select id="auth-operateur">
+                                <option value="Wave">Wave</option>
+                                <option value="Orange Money">Orange Money</option>
+                                <option value="MTN Money">MTN Money</option>
+                                <option value="Moov Money">Moov Money</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="compact-two-cols">
+                        <div class="field-group compact" id="register-email-field">
+                            <label for="auth-email">Email (optionnel)</label>
+                            <input type="email" id="auth-email" maxlength="100" placeholder="nom@exemple.com">
+                        </div>
+                        <div class="field-group compact">
+                            <label for="auth-password">Mot de passe</label>
+                            <input type="password" id="auth-password" required minlength="4" maxlength="60" placeholder="Min. 4 car.">
+                        </div>
+                    </div>
+
+                    <label class="cgu-check-row" id="register-cgu-row">
+                        <input type="checkbox" id="auth-cgu" checked>
+                        <span>
+                            J'accepte les <button type="button" class="inline-link" data-open-legal="cgu">Conditions Générales</button>
+                            et la <button type="button" class="inline-link" data-open-legal="privacy">Politique de Confidentialité</button>.
+                        </span>
+                    </label>
+
+                    <small class="security-note">Ne saisissez jamais votre code secret Wave, Orange, MTN ou Moov.</small>
+                    <button type="submit" id="phone-auth-submit" class="primary-cta compact-btn">Créer mon compte</button>
+                    <small id="auth-feedback" class="contact-feedback" aria-live="polite"></small>
+                </form>
+            </div>
+
+            <div id="auth-profile-view" class="auth-card" hidden>
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar">MF</div>
+                    <div>
+                        <h3 id="profile-fullname">Utilisateur</h3>
+                        <span class="provider-pill" id="profile-provider">Compte Téléphone</span>
+                    </div>
+                </div>
+
+                <form id="profile-edit-form" class="phone-auth-form" novalidate>
+                    <div class="two-cols">
+                        <div class="field-group">
+                            <label for="prof-nom">Nom</label>
+                            <input type="text" id="prof-nom" required maxlength="60">
+                        </div>
+                        <div class="field-group">
+                            <label for="prof-prenom">Prénom</label>
+                            <input type="text" id="prof-prenom" required maxlength="60">
+                        </div>
+                    </div>
+                    <div class="two-cols">
+                        <div class="field-group">
+                            <label for="prof-telephone">Téléphone</label>
+                            <input type="tel" id="prof-telephone" maxlength="20">
+                        </div>
+                        <div class="field-group">
+                            <label for="prof-operateur">Compte principal</label>
+                            <select id="prof-operateur">
+                                <option value="Wave">Wave</option>
+                                <option value="Orange Money">Orange Money</option>
+                                <option value="MTN Money">MTN Money</option>
+                                <option value="Moov Money">Moov Money</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label for="prof-email">Email</label>
+                        <input type="email" id="prof-email" maxlength="100">
+                    </div>
+                    <div class="submit-stack">
+                        <button type="submit" class="primary-cta">Enregistrer</button>
+                        <button type="button" id="logout-btn" class="secondary-cta">Se déconnecter</button>
+                    </div>
+                    <small id="profile-feedback" class="contact-feedback" aria-live="polite"></small>
+                </form>
+            </div>
+        </section>
+
+        <!-- SECTION 6 : CONDITIONS GÉNÉRALES & ASSISTANCE -->
+        <section class="tab-panel" id="aide" data-tab="aide">
+            <div class="section-bar">
+                <div>
+                    <h2>Conditions &amp; Assistance</h2>
+                    <p>Règles générales, confidentialité et support client.</p>
+                </div>
+                <span class="pill-badge">LÉGAL &amp; AIDE</span>
+            </div>
+
+            <!-- Conditions Générales, Confidentialité & Sécurité -->
+            <div class="card-block aesthetic-card" id="conditions-legales">
+                <div class="card-mini-head">
+                    <span class="mini-head-ico" aria-hidden="true">📜</span>
+                    <div>
+                        <h3>Conditions &amp; Généralités</h3>
+                        <small>Règles d'utilisation, confidentialité et sécurité</small>
+                    </div>
+                </div>
+
+                <div class="legal-accordion">
+                    <details open>
+                        <summary>Conditions Générales d'Utilisation (CGU)</summary>
+                        <p>MONIFLOW facilite la simulation, la préparation et le suivi de transferts Mobile Money (Wave, Orange Money, MTN Money, Moov Money) à partir de 100 F jusqu'à 2 000 000 F. Les frais applicables sont affichés en francs avant toute validation. L'utilisateur s'engage à fournir des informations exactes et à vérifier le numéro bénéficiaire avant confirmation.</p>
+                    </details>
+                    <details>
+                        <summary>Politique de Confidentialité</summary>
+                        <p>Seules les données nécessaires au service (nom, prénom, téléphone, email optionnel, historique des opérations et coffres) sont enregistrées. Vos données ne sont jamais revendues à des tiers. Vous pouvez modifier ou mettre à jour votre profil à tout moment dans votre espace Compte.</p>
+                    </details>
+                    <details>
+                        <summary>Sécurité &amp; Protection contre la fraude</summary>
+                        <p>MONIFLOW ne vous demandera jamais votre code secret Mobile Money, votre code PIN ou vos codes OTP par SMS. Les mots de passe de l'application sont chiffrés pour votre protection.</p>
+                    </details>
+                    <details>
+                        <summary>Mentions légales &amp; Conformité</summary>
+                        <p>Service conçu pour l'interopérabilité Mobile Money en Côte d'Ivoire et dans l'espace UEMOA. Toutes les opérations effectuées sur votre compte restent consultables dans votre historique.</p>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Assistance / Contact -->
+            <form id="contact-form" class="card-block aesthetic-card" novalidate>
+                <div class="card-mini-head">
+                    <span class="mini-head-ico" aria-hidden="true">💬</span>
+                    <div>
+                        <h3>Contacter le support</h3>
+                        <small>Réponse enregistrée avec numéro de ticket</small>
+                    </div>
+                </div>
+                <div class="compact-two-cols">
+                    <div class="field-group compact">
+                        <label for="contact-nom">Votre nom</label>
+                        <input type="text" id="contact-nom" required maxlength="80" placeholder="Awa Koné">
+                    </div>
+                    <div class="field-group compact">
+                        <label for="contact-info">Téléphone ou Email</label>
+                        <input type="text" id="contact-info" required maxlength="80" placeholder="07 00 00 00 00">
+                    </div>
+                </div>
+                <div class="field-group compact">
+                    <label for="contact-sujet">Sujet</label>
+                    <select id="contact-sujet">
+                        <option value="Paiement / Rechargement">Paiement / Rechargement</option>
+                        <option value="Compte / Profil">Compte / Profil</option>
+                        <option value="Transfert inter-opérateurs">Transfert inter-opérateurs</option>
+                        <option value="Suggestion">Suggestion</option>
+                    </select>
+                </div>
+                <div class="field-group compact">
+                    <label for="contact-message">Message</label>
+                    <textarea id="contact-message" rows="3" required maxlength="500" placeholder="Expliquez votre besoin..."></textarea>
+                </div>
+                <button type="submit" class="primary-cta compact-btn">Envoyer ma demande</button>
+                <small id="contact-feedback" class="contact-feedback" aria-live="polite"></small>
+            </form>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="footer-links">
+            <button type="button" class="inline-link" data-open-legal="cgu">Conditions Générales</button>
+            <span>•</span>
+            <button type="button" class="inline-link" data-open-legal="privacy">Confidentialité</button>
+            <span>•</span>
+            <button type="button" class="inline-link" data-go-tab="aide">Assistance</button>
+        </div>
+        <p>© 2026 MONIFLOW — Portefeuille &amp; Échange Mobile Money.</p>
+    </footer>
+
+    <!-- Barre inférieure mobile aux couleurs MONIFLOW -->
+    <nav class="bottom-nav" aria-label="Navigation principale mobile">
+        <button type="button" class="bottom-tab active" data-tab-target="accueil">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Accueil</span>
+        </button>
+        <button type="button" class="bottom-tab" data-tab-target="echanger">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/>
+            </svg>
+            <span>Paiement</span>
+        </button>
+        <button type="button" class="bottom-tab" data-tab-target="coffres">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <circle cx="11" cy="12" r="3"/>
+                <path d="M16 9v6"/>
+            </svg>
+            <span>Coffres</span>
+        </button>
+        <button type="button" class="bottom-tab" data-tab-target="demandes">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 11V6a2 2 0 0 0-4 0v5"/>
+                <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+                <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.5L3.3 16a2 2 0 0 1 2.8-2.8L8 15"/>
+            </svg>
+            <span>Demandes</span>
+        </button>
+    </nav>
+</div>
+
+<!-- Modale Recharger -->
+<div id="recharge-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="recharge-title">
+    <form id="recharge-form" class="modal-sheet" novalidate>
+        <div class="modal-head">
+            <h3 id="recharge-title">Recharger mon portefeuille</h3>
+            <button type="button" id="close-recharge-modal" class="text-btn">✕</button>
+        </div>
+        <p class="modal-sub">Choisissez votre mode de paiement pour alimenter votre solde.</p>
+
+        <div class="payment-grid" id="recharge-payment-grid">
+            <button type="button" class="pay-pill selected" data-recharge-mode="Wave">Wave</button>
+            <button type="button" class="pay-pill" data-recharge-mode="Orange Money">Orange Money</button>
+            <button type="button" class="pay-pill" data-recharge-mode="MTN Money">MTN Money</button>
+            <button type="button" class="pay-pill" data-recharge-mode="Moov Money">Moov Money</button>
+        </div>
+
+        <div class="field-group" style="text-align:left;">
+            <label for="recharge-montant">Montant à recharger (F)</label>
+            <input type="number" id="recharge-montant" required min="100" max="2000000" step="1" inputmode="numeric" placeholder="Ex : 1000">
+        </div>
+
+        <div class="field-group" style="text-align:left;">
+            <label for="recharge-telephone">Numéro de paiement</label>
+            <input type="tel" id="recharge-telephone" required maxlength="20" placeholder="Ex : 07 00 00 00 00">
+        </div>
+
+        <small class="security-note">Mode démonstration : aucun débit réel n'est effectué.</small>
+        <button type="submit" class="primary-cta">Confirmer le rechargement</button>
+    </form>
+</div>
+
+<!-- Modale Reçu / Confirmation -->
+<div id="receipt-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+        <div class="modal-check" aria-hidden="true">✓</div>
+        <h3 id="modal-title">Opération confirmée !</h3>
+        <p class="modal-ref" id="modal-ref">Référence : MF-0001</p>
+        <div class="modal-details" id="modal-details"></div>
+        <div class="modal-actions">
+            <button type="button" id="modal-copy" class="primary-cta">Copier le reçu</button>
+            <button type="button" id="modal-close" class="text-btn">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Notifications -->
+<div id="notif-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="notif-title">
+    <div class="modal-sheet">
+        <div class="modal-head">
+            <h3 id="notif-title">Notifications</h3>
+            <button type="button" id="close-notif-modal" class="text-btn">✕</button>
+        </div>
+        <div id="notif-list" class="notif-list"></div>
+    </div>
+</div>
+
+<!-- Modale Conditions Générales & Confidentialité -->
+<div id="legal-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="modal-sheet">
+        <div class="modal-head">
+            <h3 id="legal-modal-title">Conditions Générales</h3>
+            <button type="button" id="close-legal-modal" class="text-btn">✕</button>
+        </div>
+        <div id="legal-modal-body" class="legal-modal-body"></div>
+        <button type="button" id="ok-legal-modal" class="primary-cta compact-btn">Compris</button>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
